@@ -1,1 +1,1 @@
-This marker triggers GitHub Actions to reassemble the committed source archive and expand it into normal repository folders.
+Trigger Project HIVE source expansion (retry with workflow permission-safe commit).
