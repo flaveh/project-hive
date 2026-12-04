@@ -19,16 +19,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Reassemble and extract complete source
+      - name: Reassemble, extract, and test source
         run: |
           set -euo pipefail
+          cp .github/workflows/expand-source.yml /tmp/expand-source.yml
           mkdir -p /tmp/project-hive-source
           cat dist/parts/*.bin > /tmp/project-hive-source.tar.xz
-          tar -tJf /tmp/project-hive-source.tar.xz | head -80
           tar -xJf /tmp/project-hive-source.tar.xz -C /tmp/project-hive-source
           cp -a /tmp/project-hive-source/. .
+          cp /tmp/expand-source.yml .github/workflows/expand-source.yml
+          rm -f .github/workflows/tests.yml
           rm -rf /tmp/project-hive-source dist
-          rm -f .github/workflows/expand-source.yml
           python -m pip install --upgrade pip
           python -m pip install -r hive-ml/requirements.txt
           python -m unittest discover -s tests -v
