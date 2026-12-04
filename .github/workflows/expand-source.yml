@@ -3,7 +3,7 @@ name: Expand Project HIVE source tree
 on:
   push:
     paths:
-      - 'dist/project-hive-source.tar.xz'
+      - 'dist/parts/READY'
   workflow_dispatch:
 
 permissions:
@@ -19,22 +19,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check for source archive
-        id: archive
+      - name: Reassemble and extract complete source
         run: |
-          if [ -f dist/project-hive-source.tar.xz ]; then
-            echo 'present=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'present=false' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Expand the project and verify it
-        if: steps.archive.outputs.present == 'true'
-        run: |
+          set -euo pipefail
           mkdir -p /tmp/project-hive-source
-          tar -xJf dist/project-hive-source.tar.xz -C /tmp/project-hive-source
+          cat dist/parts/*.bin > /tmp/project-hive-source.tar.xz
+          tar -tJf /tmp/project-hive-source.tar.xz | head -80
+          tar -xJf /tmp/project-hive-source.tar.xz -C /tmp/project-hive-source
           cp -a /tmp/project-hive-source/. .
-          rm -rf /tmp/project-hive-source
-          rm -f dist/project-hive-source.tar.xz
+          rm -rf /tmp/project-hive-source dist
           rm -f .github/workflows/expand-source.yml
           python -m pip install --upgrade pip
           python -m pip install -r hive-ml/requirements.txt
@@ -42,7 +35,6 @@ jobs:
           python -m compileall -q hive-ml tests
           git diff --check
       - name: Commit expanded files
-        if: steps.archive.outputs.present == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
