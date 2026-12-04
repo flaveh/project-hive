@@ -6,7 +6,7 @@ This guide is written for **Ubuntu Server** and uses Bash commands.
 
 ## Read the upstream requirements first
 
-T-Pot is an intentionally exposed honeypot platform. The official project README currently recommends at least 8–16 GB RAM and 128 GB free disk for a Sensor; it gives 16 GB RAM and 256 GB SSD as a Hive rule of thumb. A working outbound internet connection is required during installation. A clean minimal server install is recommended; install SSH and do not install a desktop environment because of service/port conflicts.
+T-Pot is an intentionally exposed honeypot platform. The current official resource table lists 16 GB RAM and 256 GB SSD as a rule of thumb for a Hive, and 8 GB RAM and 128 GB SSD for a Sensor. The original HIVE project used 16 GB RAM and 128 GB SSD with short log retention; that is a historical configuration, not the current upstream Hive recommendation. A working outbound internet connection is required during installation. A clean minimal server install is recommended; install SSH and do not install a desktop environment because of service/port conflicts.
 
 - [Official T-Pot repository and installation guide](https://github.com/telekom-security/tpotce#installation)
 - [Official system requirements and port information](https://github.com/telekom-security/tpotce#system-requirements)
