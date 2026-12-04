@@ -1,0 +1,4 @@
+# Optional dependencies for an authorised Elasticsearch-backed lab.
+-r requirements.txt
+# Match this major version to the Elasticsearch server used by your T-Pot release.
+elasticsearch>=9,<10

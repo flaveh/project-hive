@@ -1,0 +1,3 @@
+# Project HIVE example only. Review paths, environment, permissions, and target index.
+# Scores the last 15 minutes every 5 minutes. --write explicitly enables Elasticsearch writes.
+*/5 * * * * cd "$HOME/project-hive/hive-ml" && mkdir -p logs && flock -n /tmp/hive_score.lock "$HOME/project-hive/hive-ml/.venv/bin/python" hive_score.py --lookback 15min --write >> "$HOME/project-hive/hive-ml/logs/hive_score.log" 2>&1
