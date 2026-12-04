@@ -4,7 +4,11 @@
 
 Project HIVE was built as a team IT project in Fall 2026. It uses T-Pot honeypot telemetry as its input, normalises events into a common schema, creates behavioural features for each source IP in each five-minute window, scores those windows with a scikit-learn Isolation Forest, adds rule-based context labels, and writes results to Elasticsearch for Kibana visualisation.
 
-> **Research and learning project — not a production security product.** HIVE is a decoy/telemetry research design. It does not protect production networks, automatically block traffic, or provide high availability. The public repository is configured around a synthetic, offline learning workflow. Do not expose a honeypot or test against systems you do not own or have explicit written permission to assess.
+> 
+
+> **Complete source and documentation bundle:** Download the full Project HIVE source tree (`dist/project-hive-source.tar.xz` in the downloaded source tree). The archive contains the complete 34-file project, including the Python implementation, documentation, tests, and GitHub contribution templates. Extract it to browse and use the full directory structure. On Linux/macOS: `tar -xJf project-hive-source.tar.xz`. On Windows, use 7-Zip.
+
+**Research and learning project — not a production security product.** HIVE is a decoy/telemetry research design. It does not protect production networks, automatically block traffic, or provide high availability. The public repository is configured around a synthetic, offline learning workflow. Do not expose a honeypot or test against systems you do not own or have explicit written permission to assess.
 
 ## At a glance
 
@@ -44,7 +48,7 @@ flowchart TD
     J --> K[Kibana AI detection panels]
 ```
 
-See [the architecture guide](docs/architecture.md) for the component breakdown and trust boundaries.
+See the architecture guide (`docs/architecture.md` in the downloaded source tree) for the component breakdown and trust boundaries.
 
 ## Try HIVE locally with synthetic data
 
@@ -107,7 +111,7 @@ python hive_score.py --input sample_logs.jsonl --dry-run --out hive_scored_resul
 
 The scorer defaults to a dry run and does not write to Elasticsearch. Use the explicit `--write` flag only in an authorised lab after checking its target and access controls. It prints a summary and saves a local results CSV. Generated `.jsonl`, `.csv`, and model files are ignored by Git. The offline quickstart does not need the Elasticsearch Python client; for an authorised local Elasticsearch 9.x lab, install `requirements-live.txt` instead.
 
-For a detailed walkthrough, read [the offline quickstart](docs/offline-quickstart.md). Readers with an existing authorised lab can use the [lab integration guide](docs/authorised-lab-integration.md); the [Kibana guide](docs/kibana-dashboard-guide.md) explains how to reproduce the AI panels.
+For a detailed walkthrough, read the offline quickstart (`docs/offline-quickstart.md` in the downloaded source tree). Readers with an existing authorised lab can use the lab integration guide (`docs/authorised-lab-integration.md` in the downloaded source tree); the Kibana guide (`docs/kibana-dashboard-guide.md` in the downloaded source tree) explains how to reproduce the AI panels.
 
 ## Repository map
 
@@ -145,15 +149,15 @@ Project-HIVE/
 
 ### Employers and reviewers
 
-Start with [the employer brief](docs/employer-brief.md), then review the architecture, data pipeline, model design, validation notes, and limitations. It explains the problem, engineering choices, measurable project evidence, and what would be required before treating the prototype as a maintained service.
+Start with the employer brief (`docs/employer-brief.md` in the downloaded source tree), then review the architecture, data pipeline, model design, validation notes, and limitations. It explains the problem, engineering choices, measurable project evidence, and what would be required before treating the prototype as a maintained service.
 
 ### Learners and self-builders
 
-Start with the synthetic [offline quickstart](docs/offline-quickstart.md). Then follow the [data pipeline and model guide](docs/data-pipeline-and-model.md). Once you understand the flow, use the [authorised lab integration guide](docs/authorised-lab-integration.md) and [Kibana dashboard guide](docs/kibana-dashboard-guide.md) to explore how the pipeline connects to a lab and how findings are visualised. You can complete the first learning path without deploying a honeypot or connecting to a live environment.
+Start with the synthetic offline quickstart (`docs/offline-quickstart.md` in the downloaded source tree). Then follow the data pipeline and model guide (`docs/data-pipeline-and-model.md` in the downloaded source tree). Once you understand the flow, use the authorised lab integration guide (`docs/authorised-lab-integration.md` in the downloaded source tree) and Kibana dashboard guide (`docs/kibana-dashboard-guide.md` in the downloaded source tree) to explore how the pipeline connects to a lab and how findings are visualised. You can complete the first learning path without deploying a honeypot or connecting to a live environment.
 
 ### Contributors
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and the project roadmap. Good first contributions include unit tests for event normalisation, additional safe synthetic fixtures, clearer documentation, and evaluation methods using labelled synthetic data.
+Read CONTRIBUTING.md (`CONTRIBUTING.md` in the downloaded source tree), SECURITY.md (`SECURITY.md` in the downloaded source tree), and the project roadmap. Good first contributions include unit tests for event normalisation, additional safe synthetic fixtures, clearer documentation, and evaluation methods using labelled synthetic data.
 
 ## Historical project results
 
@@ -183,7 +187,7 @@ The original technical report describes the test plan, data period, thresholds, 
 - Use synthetic data for learning and tests. Only process telemetry you are authorised to handle.
 - No payload captured by a decoy should be executed or treated as trusted.
 - Third-party IP reputation lookups disclose queried IP addresses to that provider; review its terms and your organisation's data-handling rules before enabling them.
-- **No open-source license is included yet.** The uploaded materials identify a multi-person team project. The rights holders should agree on a license before others are granted permission to reuse, modify, or redistribute the source. See [LICENSE-STATUS.md](LICENSE-STATUS.md).
+- **No open-source license is included yet.** The uploaded materials identify a multi-person team project. The rights holders should agree on a license before others are granted permission to reuse, modify, or redistribute the source. See LICENSE-STATUS.md (`LICENSE-STATUS.md` in the downloaded source tree).
 
 ## Project background
 
