@@ -1,5 +1,7 @@
 # Project HIVE
 
+[![Project HIVE CI](https://github.com/flaveh/project-hive/actions/workflows/expand-source.yml/badge.svg)](https://github.com/flaveh/project-hive/actions/workflows/expand-source.yml)
+
 **Honeypot telemetry + unsupervised anomaly detection + Kibana dashboards.**
 
 Project HIVE is a defensive cybersecurity research and learning project. It takes events collected by T-Pot honeypots, normalises them, derives behavioural features per source IP and five-minute window, scores unusual activity with a scikit-learn Isolation Forest, adds rule-based context labels, and presents results in Kibana.
@@ -27,91 +29,51 @@ flowchart TD
     D --> E[Isolation Forest]
     E --> F[Anomaly score and threshold]
     F --> G[Severity + rule-based context labels]
-    G --> H[hive-ml-alerts index]
-    H --> I[Kibana AI detection panels]
+    G --> H[hive-ml-alerts in Elasticsearch]
+    H --> I[Kibana AI detection dashboards]
 ```
 
-The same shared feature-building code is used for training and scoring to reduce feature drift. The Isolation Forest detects unusualness; a separate ordered rule set attaches labels such as `Brute Force`, `Port Scan`, and `Post-Login Commands`.
+## What is included
 
-## Quick start: offline learning (Ubuntu Server / Linux)
+- **`hive-ml/`** — Python source for settings, extraction, normalisation, feature engineering, model training, scoring, rule-based labels, and optional IP-reputation enrichment.
+- **`docs/`** — employer brief, architecture, model explanation, Ubuntu T-Pot installation guide, offline learning quickstart, authorised lab integration, Kibana dashboard guide, glossary, and roadmap.
+- **`tests/`** — unit tests for event parsing, filtering, feature windows, and the synthetic-data path.
+- **`deploy/`** — example cron schedule for the scoring job.
+- **`.github/workflows/`** — automated test workflow for pushes and pull requests.
 
-The recommended first run is entirely local and uses synthetic events. It does not require Azure, T-Pot, Elasticsearch, Kibana, credentials, or a public network-facing service.
+## Learn HIVE without deploying a honeypot
 
-```bash
-sudo apt update
-sudo apt install -y python3 python3-venv python3-pip git
+The offline path uses synthetic events and does not require Azure, T-Pot, Elasticsearch, Kibana, public network exposure, or an API key.
 
-git clone https://github.com/flaveh/project-hive.git
-cd project-hive/hive-ml
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-cp .env.example .env
-```
+1. Install Python 3.10 or newer.
+2. Follow [docs/offline-quickstart.md](docs/offline-quickstart.md).
+3. Review [docs/data-pipeline-and-model.md](docs/data-pipeline-and-model.md).
+4. Run the unit tests with `python -m unittest discover -s tests -v`.
 
-Keep `ALLOW_TEST_NETS=true` in `.env` for the synthetic exercise. The generator uses reserved TEST-NET documentation address ranges rather than real internet hosts. Then run:
+The scorer is read-only by default. Writing alerts to Elasticsearch requires an explicit `--write` option. AbuseIPDB enrichment is also opt-in.
 
-```bash
-python make_sample_logs.py
-python hive_export.py --input sample_logs.jsonl
-python hive_isolation_forest.py
-python hive_score.py --input sample_logs.jsonl --dry-run --out hive_scored_results.csv
-```
+## Deploying T-Pot
 
-The scorer defaults to dry-run mode and does not write to Elasticsearch unless you explicitly pass `--write`. Optional AbuseIPDB enrichment requires the explicit `--abuseipdb` flag and a configured key. See [Offline quickstart](docs/offline-quickstart.md).
+The installation guide is written for **Ubuntu Server** and Bash. It is separate from the local offline Python learning path. Only install T-Pot on a dedicated, isolated lab host you own or are authorised to operate. Do not expose a production system as a honeypot.
 
-## T-Pot installation is Ubuntu Server based
+Start with [docs/tpot-ubuntu-installation.md](docs/tpot-ubuntu-installation.md), then follow [docs/authorised-lab-integration.md](docs/authorised-lab-integration.md) to configure the HIVE pipeline for an existing authorised lab.
 
-The original HIVE deployment used Ubuntu Server 24.04 LTS with T-Pot 24.04.1. For a new deployment, the official T-Pot project currently lists Ubuntu 26.04 Live Server among its supported images. Always check the [official T-Pot installation guide](https://github.com/telekom-security/tpotce#installation) for its current supported release and requirements before installing. All installation examples in this repository target **Ubuntu Server and Bash**.
+## Historical experiment results
 
-Read [T-Pot on Ubuntu Server](docs/tpot-ubuntu-installation.md) before installing. T-Pot intentionally creates a large honeypot attack surface and changes host networking; use a dedicated VM, isolated network, strict management access, no sensitive data, and an approved budget. Do not expose the management interface or Elasticsearch directly to the public internet.
+The technical report documented 360,864 honeypot events in a 24-hour collection and 515 anomalies in a later scoring run. These are results from the team's October 2026 experiment, not current live telemetry, a guarantee of accuracy, or an independently validated production detection rate. See [docs/employer-brief.md](docs/employer-brief.md) and [docs/limitations-and-roadmap.md](docs/limitations-and-roadmap.md).
 
-## Repository layout
+## Security, privacy, and licensing
 
-```text
-project-hive/
-├── README.md
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── LICENSE-STATUS.md
-├── SECURITY.md
-├── docs/
-├── hive-ml/
-├── deploy/
-├── tests/
-└── .github/workflows/
-```
-
-## Historical results from the original team report
-
-These figures describe the team's documented October 2026 experiment. They are not current live metrics, model accuracy, or a performance guarantee.
-
-| Measurement | Documented result |
-|---|---:|
-| 24-hour export (6 Oct 2026) | 360,864 events / 5,635 source IPs / 67 countries |
-| Training data (5–15 Oct 2026) | 446,402 events aggregated into 26,055 rows |
-| Scoring run | 515 anomalies among 26,026 scored windows |
-| Severity split | 199 low / 164 medium / 71 high / 81 critical |
-
-The original model used 200 trees, `contamination=0.02`, `random_state=42`, and five behavioural features. Thresholds and severity bands were tuned for that dataset only. See [limitations and roadmap](docs/limitations-and-roadmap.md).
-
-## Security, privacy and licensing
-
-- Never commit `.env`, API keys, captured telemetry, CSV/JSONL exports, trained models, or private deployment details.
-- Treat all collected content as untrusted. Never execute files or commands found in captured events.
-- Only process telemetry you are allowed to collect and retain.
-- External IP reputation queries disclose IP addresses to the third-party provider.
-- The project has no open-source license yet. The original files identify a multi-person team project; rights holders must agree on public reuse and licensing first. See [LICENSE-STATUS.md](LICENSE-STATUS.md).
+- Never commit `.env` files, API keys, credentials, captured telemetry, model binaries, or cloud deployment identifiers.
+- The default learning workflow uses synthetic data. Only process logs that you are authorised to handle.
+- Do not execute captured payloads.
+- External reputation lookups disclose the queried IP to a third-party provider; review privacy and usage requirements before enabling them.
+- No open-source license is included yet. Because the supplied project was created by multiple people, the rights holders must agree on licensing before redistribution or reuse permissions are granted. See [LICENSE-STATUS.md](LICENSE-STATUS.md).
 
 ## References
 
 - [T-Pot by Telekom Security](https://github.com/telekom-security/tpotce)
-- [scikit-learn IsolationForest](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)
+- [scikit-learn Isolation Forest](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)
 - [Elasticsearch Python client](https://www.elastic.co/guide/en/elasticsearch/client/python-api/current/index.html)
 - [Microsoft Azure documentation](https://learn.microsoft.com/azure/)
-- [AbuseIPDB API documentation](https://docs.abuseipdb.com/)
-
----
-
-**Status:** educational research prototype / portfolio project. Contributions that improve reproducibility, safety, tests, model evaluation, and documentation are welcome once the rights holders select a license.
+- [AbuseIPDB API](https://docs.abuseipdb.com/)
