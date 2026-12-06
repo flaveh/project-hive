@@ -4,6 +4,8 @@
 
 Project HIVE is a defensive cybersecurity research prototype that connects honeypot telemetry to a Python data pipeline, an unsupervised anomaly detector, and analyst-facing Kibana dashboards. Its central engineering challenge is to turn heterogeneous honeypot events into consistent, explainable, time-windowed signals and make the resulting model output usable alongside the original telemetry.
 
+**Visual walkthrough:** [Project HIVE dashboard screenshots](screenshots.md) show the built honeypot overview, AI Intrusion Detection section, and historical Azure cost view from the team's technical report.
+
 ## Problem and approach
 
 Internet-facing services receive routine scanning and authentication attempts. Signature-only monitoring can miss behaviour that does not match a known rule. HIVE captures activity in a decoy environment and uses an Isolation Forest to flag unusual source-IP behaviour without requiring an attack-labelled training set for the first model. Deterministic rules add an evidence-based context label after scoring.

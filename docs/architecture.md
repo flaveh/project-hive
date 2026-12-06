@@ -4,6 +4,22 @@
 
 Project HIVE captures activity directed at decoy services and converts the resulting event stream into analyst-facing anomaly findings. It is a research honeypot, not a protective control for production systems.
 
+The original architecture illustration is intentionally not reproduced as an image in this public repository because it includes a historical public IP address and Azure resource identifiers. The flow below preserves the component relationships without publishing those old infrastructure details.
+
+## Component flow
+
+```mermaid
+flowchart TD
+    A["Untrusted internet activity"] --> B["T-Pot honeypot services"]
+    B --> C["Elasticsearch / Logstash"]
+    C --> D["Extract and normalise events"]
+    D --> E["Build features per source IP / 5-minute window"]
+    E --> F["Isolation Forest anomaly scoring"]
+    F --> G["Severity and rule-based context labels"]
+    G --> H["hive-ml-alerts index"]
+    H --> I["Kibana AI detection dashboards"]
+```
+
 ## Three trust zones
 
 The original design separates:
@@ -14,7 +30,7 @@ The original design separates:
 
 Do not reuse the original cloud address, resource names, or firewall rules. Build a separate isolated network for your own lab.
 
-## Component flow
+## Component flow details
 
 1. T-Pot runs individual honeypot and supporting services in containers.
 2. Honeypot events are written as structured records and shipped through Logstash into Elasticsearch indices (the original project used the `logstash-*` pattern).
